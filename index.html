@@ -1,0 +1,1006 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>T.I.S.M. Tactics | Pattern-Based TBC Raiding</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Roboto:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --horde-red: #FF4500;
+            --horde-dark-red: #550000;
+            --horde-gold: #FF9900;
+            --dark-bg: #0a0a0a;
+            --panel-bg: #1a1a1a;
+            --text-light: #f0f0f0;
+            --text-dim: #aaaaaa;
+            --accent-blue: #00b4ff;
+            --accent-green: #00ff88;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background-color: var(--dark-bg);
+            color: var(--text-light);
+            font-family: 'Roboto', sans-serif;
+            line-height: 1.6;
+            background-image:
+                radial-gradient(circle at 10% 20%, rgba(85, 0, 0, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(255, 69, 0, 0.05) 0%, transparent 20%);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4 {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            color: var(--horde-red);
+            margin-bottom: 1rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header Styles */
+        header {
+            background: linear-gradient(to bottom, rgba(10,10,10,0.95) 0%, rgba(10,10,10,0.8) 100%);
+            border-bottom: 3px solid var(--horde-red);
+            padding: 1.5rem 0;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            backdrop-filter: blur(5px);
+        }
+
+        .header-content {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .guild-name {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .guild-logo {
+            width: 70px;
+            height: 70px;
+            background: linear-gradient(45deg, var(--horde-red), var(--horde-gold));
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2rem;
+            font-weight: 900;
+            border: 3px solid var(--horde-gold);
+        }
+
+        .guild-title h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.2rem;
+            background: linear-gradient(to right, var(--horde-red), var(--horde-gold));
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            text-shadow: 0 0 10px rgba(255, 69, 0, 0.3);
+        }
+
+        .guild-title p {
+            color: var(--text-dim);
+            font-size: 1.1rem;
+        }
+
+        nav ul {
+            display: flex;
+            list-style: none;
+            gap: 30px;
+        }
+
+        nav a {
+            color: var(--text-light);
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            padding: 8px 15px;
+            border-radius: 4px;
+            transition: all 0.3s;
+            position: relative;
+        }
+
+        nav a:hover, nav a.active {
+            color: var(--horde-red);
+            background-color: rgba(255, 69, 0, 0.1);
+        }
+
+        nav a::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 2px;
+            background-color: var(--horde-red);
+            transition: width 0.3s;
+        }
+
+        nav a:hover::after, nav a.active::after {
+            width: 70%;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 2rem 0;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 20px;
+        }
+
+        /* Countdown Banner */
+        .countdown-banner {
+            grid-column: span 12;
+            background: linear-gradient(90deg, var(--dark-bg) 0%, var(--horde-dark-red) 100%);
+            border: 2px solid var(--horde-red);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .countdown-banner::before {
+            content: 'YOU ARE NOT PREPARED';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 4rem;
+            font-weight: 900;
+            color: rgba(255, 69, 0, 0.05);
+            white-space: nowrap;
+            z-index: 0;
+        }
+
+        .countdown-content {
+            position: relative;
+            z-index: 1;
+            text-align: center;
+        }
+
+        .countdown-title {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            color: var(--horde-gold);
+        }
+
+        .countdown-container {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 2rem;
+        }
+
+        .countdown-box {
+            background-color: rgba(0, 0, 0, 0.7);
+            border: 1px solid var(--horde-red);
+            border-radius: 8px;
+            padding: 1rem;
+            min-width: 120px;
+        }
+
+        .countdown-value {
+            font-size: 3rem;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 900;
+            color: var(--accent-green);
+        }
+
+        .countdown-label {
+            font-size: 1rem;
+            color: var(--text-dim);
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
+
+        .phase-progress {
+            margin-top: 2rem;
+        }
+
+        .phase-title {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(to right, var(--horde-dark-red), var(--horde-red));
+            width: 60%;
+            border-radius: 10px;
+            position: relative;
+        }
+
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg,
+                transparent,
+                rgba(255, 255, 255, 0.2),
+                transparent);
+            animation: shimmer 2s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+
+        /* Guild Structure Panel */
+        .guild-structure {
+            grid-column: span 8;
+            background-color: var(--panel-bg);
+            border-radius: 10px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 69, 0, 0.3);
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-top: 1.5rem;
+        }
+
+        .role-card {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-left: 4px solid var(--horde-red);
+            padding: 1.5rem;
+            border-radius: 0 8px 8px 0;
+            transition: transform 0.3s;
+        }
+
+        .role-card:hover {
+            transform: translateY(-5px);
+            border-left-color: var(--horde-gold);
+        }
+
+        .role-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .role-name {
+            font-size: 1.3rem;
+            color: var(--horde-gold);
+        }
+
+        .role-slots {
+            font-family: 'Orbitron', sans-serif;
+            background-color: var(--horde-dark-red);
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .role-slots.filled {
+            background-color: var(--accent-green);
+            color: #000;
+        }
+
+        /* Raid Schedule */
+        .raid-schedule {
+            grid-column: span 4;
+            background-color: var(--panel-bg);
+            border-radius: 10px;
+            padding: 2rem;
+            border: 1px solid rgba(255, 69, 0, 0.3);
+        }
+
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 1.5rem;
+        }
+
+        .schedule-table th {
+            background-color: var(--horde-dark-red);
+            padding: 12px;
+            text-align: left;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+        }
+
+        .schedule-table td {
+            padding: 12px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .schedule-table tr:hover {
+            background-color: rgba(255, 69, 0, 0.05);
+        }
+
+        .raid-type {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .progression {
+            background-color: rgba(255, 69, 0, 0.2);
+            color: var(--horde-red);
+        }
+
+        .farm {
+            background-color: rgba(0, 255, 136, 0.2);
+            color: var(--accent-green);
+        }
+
+        /* Progression Tracker */
+        .progression-tracker {
+            grid-column: span 12;
+            background-color: var(--panel-bg);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-top: 2rem;
+            border: 1px solid rgba(255, 69, 0, 0.3);
+        }
+
+        .raid-progress {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 1.5rem;
+        }
+
+        .raid-card {
+            background-color: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            padding: 1.5rem;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .raid-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .raid-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .status-farm {
+            background-color: var(--accent-green);
+            box-shadow: 0 0 10px var(--accent-green);
+        }
+
+        .status-progress {
+            background-color: var(--horde-gold);
+            box-shadow: 0 0 10px var(--horde-gold);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .raid-bosses {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 1rem;
+        }
+
+        .boss {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            font-weight: bold;
+        }
+
+        .boss-down {
+            background-color: var(--accent-green);
+            color: #000;
+        }
+
+        .boss-progress {
+            background-color: var(--horde-gold);
+            color: #000;
+        }
+
+        .boss-locked {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: var(--text-dim);
+        }
+
+        /* Recruitment Panel */
+        .recruitment-panel {
+            grid-column: span 6;
+            background-color: var(--panel-bg);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-top: 2rem;
+            border: 1px solid rgba(255, 69, 0, 0.3);
+        }
+
+        .priority-roles {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 1.5rem;
+        }
+
+        .role-needed {
+            background-color: rgba(255, 69, 0, 0.1);
+            border: 2px solid var(--horde-red);
+            border-radius: 8px;
+            padding: 1rem;
+            flex: 1;
+            min-width: 150px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .role-needed:hover {
+            background-color: rgba(255, 69, 0, 0.2);
+            transform: scale(1.05);
+        }
+
+        .role-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+            color: var(--horde-gold);
+        }
+
+        /* Systems Panel */
+        .systems-panel {
+            grid-column: span 6;
+            background-color: var(--panel-bg);
+            border-radius: 10px;
+            padding: 2rem;
+            margin-top: 2rem;
+            border: 1px solid rgba(255, 69, 0, 0.3);
+        }
+
+        .system-list {
+            margin-top: 1.5rem;
+        }
+
+        .system-item {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background-color: rgba(0, 0, 0, 0.3);
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid var(--accent-blue);
+        }
+
+        .system-icon {
+            font-size: 1.5rem;
+            color: var(--accent-blue);
+        }
+
+        /* Footer */
+        footer {
+            background-color: var(--horde-dark-red);
+            padding: 2rem 0;
+            margin-top: 3rem;
+            text-align: center;
+            border-top: 3px solid var(--horde-red);
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 1.5rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .social-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background-color: rgba(0, 0, 0, 0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: var(--horde-gold);
+            transition: all 0.3s;
+            text-decoration: none;
+        }
+
+        .social-icon:hover {
+            background-color: var(--horde-red);
+            color: white;
+            transform: translateY(-5px);
+        }
+
+        .footer-quote {
+            font-style: italic;
+            color: var(--text-dim);
+            max-width: 600px;
+            margin: 0 auto;
+            font-size: 1.1rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .guild-structure {
+                grid-column: span 12;
+            }
+
+            .raid-schedule {
+                grid-column: span 12;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .header-content {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            nav ul {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .countdown-container {
+                flex-wrap: wrap;
+            }
+
+            .role-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .guild-structure,
+            .raid-schedule,
+            .recruitment-panel,
+            .systems-panel {
+                grid-column: span 1;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container header-content">
+            <div class="guild-name">
+                <div class="guild-logo">TISM</div>
+                <div class="guild-title">
+                    <h1>Tactical Illidari Synergy Matrix</h1>
+                    <p>Horde · The Burning Crusade · Pattern-Based Raiding</p>
+                </div>
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" class="active">Dashboard</a></li>
+                    <li><a href="#">Raid Strategies</a></li>
+                    <li><a href="#">Roster</a></li>
+                    <li><a href="#">Apply</a></li>
+                    <li><a href="#">Resources</a></li>
+                </ul>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container dashboard-grid">
+            <!-- Countdown Banner -->
+            <section class="countdown-banner">
+                <div class="countdown-content">
+                    <h2 class="countdown-title">COUNTDOWN TO SUNWELL PLATEAU</h2>
+                    <div class="countdown-container">
+                        <div class="countdown-box">
+                            <div class="countdown-value" id="days">42</div>
+                            <div class="countdown-label">Days</div>
+                        </div>
+                        <div class="countdown-box">
+                            <div class="countdown-value" id="hours">06</div>
+                            <div class="countdown-label">Hours</div>
+                        </div>
+                        <div class="countdown-box">
+                            <div class="countdown-value" id="minutes">22</div>
+                            <div class="countdown-label">Minutes</div>
+                        </div>
+                        <div class="countdown-box">
+                            <div class="countdown-value" id="seconds">15</div>
+                            <div class="countdown-label">Seconds</div>
+                        </div>
+                    </div>
+                    <div class="phase-progress">
+                        <div class="phase-title">
+                            <span>Phase 4 Progress (Zul'Aman)</span>
+                            <span>60%</span>
+                        </div>
+                        <div class="progress-bar">
+                            <div class="progress-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Guild Structure -->
+            <section class="guild-structure">
+                <h2><i class="fas fa-sitemap"></i> Guild Structure</h2>
+                <p>The Neurodiverse Tactical Hierarchy - Specialized roles for optimized raid execution</p>
+                <div class="role-grid">
+                    <div class="role-card">
+                        <div class="role-header">
+                            <div class="role-name">Pattern Analysts</div>
+                            <div class="role-slots filled">4/6</div>
+                        </div>
+                        <p>Boss mechanic prediction & rhythm mapping. Specialized in data collection & visualization.</p>
+                    </div>
+                    <div class="role-card">
+                        <div class="role-header">
+                            <div class="role-name">Sequence Executors</div>
+                            <div class="role-slots">8/10</div>
+                        </div>
+                        <p>Rotation perfectionists with perfect GCD alignment. Masters of execution timing.</p>
+                    </div>
+                    <div class="role-card">
+                        <div class="role-header">
+                            <div class="role-name">Environmental Processors</div>
+                            <div class="role-slots filled">6/8</div>
+                        </div>
+                        <p>Spatial awareness & positioning experts. Specialized in raid environment optimization.</p>
+                    </div>
+                    <div class="role-card">
+                        <div class="role-header">
+                            <div class="role-name">Hyperfocus Specialists</div>
+                            <div class="role-slots">12/15</div>
+                        </div>
+                        <p>Niche role experts with single boss/mechanic mastery. Deep dive specialists.</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Raid Schedule -->
+            <section class="raid-schedule">
+                <h2><i class="fas fa-calendar-alt"></i> Raid Schedule</h2>
+                <p>Server Time (ST) - Consistent structure for predictable planning</p>
+                <table class="schedule-table">
+                    <thead>
+                        <tr>
+                            <th>Day</th>
+                            <th>Time</th>
+                            <th>Content</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>Tuesday</td>
+                            <td>19:00 - 23:00 ST</td>
+                            <td><span class="raid-type progression">Progression</span></td>
+                        </tr>
+                        <tr>
+                            <td>Thursday</td>
+                            <td>19:00 - 23:00 ST</td>
+                            <td><span class="raid-type progression">Progression</span></td>
+                        </tr>
+                        <tr>
+                            <td>Sunday</td>
+                            <td>18:00 - 22:00 ST</td>
+                            <td><span class="raid-type farm">Farm/Clearing</span></td>
+                        </tr>
+                        <tr>
+                            <td>Wednesday</td>
+                            <td>20:00 - 22:00 ST</td>
+                            <td><span class="raid-type farm">ZA Bear Runs</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <div style="margin-top: 1.5rem; padding: 1rem; background-color: rgba(0,0,0,0.3); border-radius: 8px;">
+                    <h4 style="color: var(--horde-gold); margin-bottom: 0.5rem;">The T.I.S.M. Protocol</h4>
+                    <p style="font-size: 0.9rem;">72h Pre-Raid: Strategy docs • 24h Pre-Raid: Gear check • 2h Pre-Raid: Voice check • 15m Pre-Raid: Final brief</p>
+                </div>
+            </section>
+
+            <!-- Progression Tracker -->
+            <section class="progression-tracker">
+                <h2><i class="fas fa-chart-line"></i> Raid Progression</h2>
+                <p>Current status across all TBC content - Updated after each raid</p>
+                <div class="raid-progress">
+                    <div class="raid-card">
+                        <div class="raid-header">
+                            <h3>Karazhan</h3>
+                            <div class="raid-status status-farm"></div>
+                        </div>
+                        <p>Best Time: 1h 42m</p>
+                        <div class="raid-bosses">
+                            <div class="boss boss-down">12/12</div>
+                        </div>
+                    </div>
+                    <div class="raid-card">
+                        <div class="raid-header">
+                            <h3>Gruul's Lair</h3>
+                            <div class="raid-status status-farm"></div>
+                        </div>
+                        <p>Best Time: 22m</p>
+                        <div class="raid-bosses">
+                            <div class="boss boss-down">2/2</div>
+                        </div>
+                    </div>
+                    <div class="raid-card">
+                        <div class="raid-header">
+                            <h3>Serpentshrine Cavern</h3>
+                            <div class="raid-status status-farm"></div>
+                        </div>
+                        <p>Best Time: 2h 15m</p>
+                        <div class="raid-bosses">
+                            <div class="boss boss-down">6/6</div>
+                        </div>
+                    </div>
+                    <div class="raid-card">
+                        <div class="raid-header">
+                            <h3>Tempest Keep</h3>
+                            <div class="raid-status status-farm"></div>
+                        </div>
+                        <p>Best Time: 1h 50m</p>
+                        <div class="raid-bosses">
+                            <div class="boss boss-down">4/4</div>
+                        </div>
+                    </div>
+                    <div class="raid-card">
+                        <div class="raid-header">
+                            <h3>Mount Hyjal</h3>
+                            <div class="raid-status status-progress"></div>
+                        </div>
+                        <p>Progress: 4/5</p>
+                        <div class="raid-bosses">
+                            <div class="boss boss-down">R</div>
+                            <div class="boss boss-down">A</div>
+                            <div class="boss boss-down">K</div>
+                            <div class="boss boss-down">A</div>
+                            <div class="boss boss-progress">A</div>
+                        </div>
+                    </div>
+                    <div class="raid-card">
+                        <div class="raid-header">
+                            <h3>Black Temple</h3>
+                            <div class="raid-status status-progress"></div>
+                        </div>
+                        <p>Progress: 6/9</p>
+                        <div class="raid-bosses">
+                            <div class="boss boss-down">N</div>
+                            <div class="boss boss-down">S</div>
+                            <div class="boss boss-down">S</div>
+                            <div class="boss boss-down">T</div>
+                            <div class="boss boss-down">R</div>
+                            <div class="boss boss-down">G</div>
+                            <div class="boss boss-progress">R</div>
+                            <div class="boss boss-progress">M</div>
+                            <div class="boss boss-progress">I</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Recruitment Panel -->
+            <section class="recruitment-panel">
+                <h2><i class="fas fa-user-plus"></i> Recruitment Priorities</h2>
+                <p>We're seeking players who enjoy systems, patterns, and clear expectations</p>
+                <div class="priority-roles">
+                    <div class="role-needed">
+                        <div class="role-icon"><i class="fas fa-water"></i></div>
+                        <h4>Resto Shaman</h4>
+                        <p>Totem optimization specialist</p>
+                    </div>
+                    <div class="role-needed">
+                        <div class="role-icon"><i class="fas fa-shield-alt"></i></div>
+                        <h4>Prot Paladin</h4>
+                        <p>Multi-target threat algorithm</p>
+                    </div>
+                    <div class="role-needed">
+                        <div class="role-icon"><i class="fas fa-hat-wizard"></i></div>
+                        <h4>Arcane Mage</h4>
+                        <p>Burn phase calculation expert</p>
+                    </div>
+                    <div class="role-needed">
+                        <div class="role-icon"><i class="fas fa-skull"></i></div>
+                        <h4>Affliction Lock</h4>
+                        <p>DoT uptime maximization</p>
+                    </div>
+                </div>
+                <div style="margin-top: 2rem; padding: 1rem; background-color: rgba(255, 69, 0, 0.1); border-radius: 8px;">
+                    <h4 style="color: var(--horde-gold);">Not For:</h4>
+                    <p style="font-size: 0.9rem;">Players who enjoy chaotic gameplay • Those who prefer heavy socializing during progression • Individuals unwilling to use required systems</p>
+                </div>
+            </section>
+
+            <!-- Systems Panel -->
+            <section class="systems-panel">
+                <h2><i class="fas fa-cogs"></i> T.I.S.M. Systems</h2>
+                <p>Specialized frameworks for optimal raid execution</p>
+                <div class="system-list">
+                    <div class="system-item">
+                        <div class="system-icon"><i class="fas fa-brain"></i></div>
+                        <div>
+                            <h4>Pattern Recognition Engine</h4>
+                            <p>Custom DBM strings with boss ability prediction algorithms</p>
+                        </div>
+                    </div>
+                    <div class="system-item">
+                        <div class="system-icon"><i class="fas fa-project-diagram"></i></div>
+                        <div>
+                            <h4>Movement Algorithms</h4>
+                            <p>Optimal pathing calculations for each raid member</p>
+                        </div>
+                    </div>
+                    <div class="system-item">
+                        <div class="system-icon"><i class="fas fa-code-branch"></i></div>
+                        <div>
+                            <h4>MERIT Loot System v2.1</h4>
+                            <p>Performance-weighted distribution with transparent tracking</p>
+                        </div>
+                    </div>
+                    <div class="system-item">
+                        <div class="system-icon"><i class="fas fa-microphone-alt"></i></div>
+                        <div>
+                            <h4>Structured Communication</h4>
+                            <p>Clear callouts only, designated shot-callers per encounter</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container footer-content">
+            <div class="social-links">
+                <a href="#" class="social-icon"><i class="fab fa-discord"></i></a>
+                <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+                <a href="#" class="social-icon"><i class="fab fa-wow"></i></a>
+            </div>
+            <p class="footer-quote">"We don't just fight bosses—we solve them. We don't just play—we systemize. We don't just raid—we execute with precision."</p>
+            <p>May your rotations be optimal and your patterns clear. <strong>FOR THE HORDE! FOR THE PATTERN!</strong></p>
+            <p style="color: var(--text-dim); font-size: 0.9rem; margin-top: 1rem;">Tactical Illidari Synergy Matrix © 2024 | TBC Classic</p>
+        </div>
+    </footer>
+
+    <script>
+        // Countdown Timer
+        function updateCountdown() {
+            // Set target date for Sunwell Plateau (example: 42 days from now)
+            const targetDate = new Date();
+            targetDate.setDate(targetDate.getDate() + 42);
+            targetDate.setHours(19, 0, 0, 0); // Set to 7 PM
+
+            const now = new Date();
+            const timeRemaining = targetDate - now;
+
+            if (timeRemaining > 0) {
+                const days = Math.floor(timeRemaining / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((timeRemaining % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((timeRemaining % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((timeRemaining % (1000 * 60)) / 1000);
+
+                document.getElementById('days').textContent = days.toString().padStart(2, '0');
+                document.getElementById('hours').textContent = hours.toString().padStart(2, '0');
+                document.getElementById('minutes').textContent = minutes.toString().padStart(2, '0');
+                document.getElementById('seconds').textContent = seconds.toString().padStart(2, '0');
+            }
+        }
+
+        // Update countdown every second
+        setInterval(updateCountdown, 1000);
+        updateCountdown(); // Initial call
+
+        // Add pulse animation to active navigation
+        document.querySelectorAll('nav a').forEach(link => {
+            link.addEventListener('click', function(e) {
+                e.preventDefault();
+
+                // Remove active class from all links
+                document.querySelectorAll('nav a').forEach(item => {
+                    item.classList.remove('active');
+                });
+
+                // Add active class to clicked link
+                this.classList.add('active');
+
+                // Smooth scroll to section if href is not "#"
+                const targetId = this.getAttribute('href');
+                if (targetId !== '#') {
+                    const targetElement = document.querySelector(targetId);
+                    if (targetElement) {
+                        window.scrollTo({
+                            top: targetElement.offsetTop - 100,
+                            behavior: 'smooth'
+                        });
+                    }
+                }
+            });
+        });
+
+        // Add hover effect to role cards
+        document.querySelectorAll('.role-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                const roleName = this.querySelector('.role-name');
+                if (roleName) {
+                    roleName.style.color = 'var(--horde-gold)';
+                }
+            });
+
+            card.addEventListener('mouseleave', function() {
+                const roleName = this.querySelector('.role-name');
+                if (roleName) {
+                    roleName.style.color = '';
+                }
+            });
+        });
+
+        // Animate progress bars on scroll
+        function animateProgressBars() {
+            const progressFill = document.querySelector('.progress-fill');
+            const rect = progressFill.getBoundingClientRect();
+
+            if (rect.top < window.innerHeight - 100) {
+                progressFill.style.width = '60%';
+            }
+        }
+
+        window.addEventListener('scroll', animateProgressBars);
+        animateProgressBars(); // Initial check
+    </script>
+</body>
+</html>
